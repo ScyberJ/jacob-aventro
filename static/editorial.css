@@ -28,8 +28,8 @@ main>section,main>.cta,.group{margin:var(--space) var(--pad)}
 .insurance h1{font-size:clamp(42px,6.55vw,94px);line-height:.98}
 .insurance p{font-size:clamp(19px,1.9vw,28px);margin-top:20px}
 em{font-style:normal;color:var(--red)}
-.cta,main a[href^="/contact-us"]:not(.textlink),form button{display:inline-flex;align-items:center;justify-content:center;padding:18px 29px;background:var(--red);color:white;font:700 15px Inter,Arial,sans-serif;letter-spacing:.04em;margin-top:30px;border:0}
-.cta:hover,main a[href^="/contact-us"]:hover:not(.textlink){background:#951634;text-decoration:none}
+.cta,main a[href^="contact-us"]:not(.textlink),form button{display:inline-flex;align-items:center;justify-content:center;padding:18px 29px;background:var(--red);color:white;font:700 15px Inter,Arial,sans-serif;letter-spacing:.04em;margin-top:30px;border:0}
+.cta:hover,main a[href^="contact-us"]:hover:not(.textlink){background:#951634;text-decoration:none}
 main a:focus-visible{outline-color:#1a1a1a}
 .edge{margin:0 var(--pad);padding:0;grid-template-columns:52fr 44fr}
 .edge img{width:46%;height:86%;clip-path:polygon(17% 0,100% 0,100% 100%,0 100%)}
@@ -108,3 +108,13 @@ nav,nav div{display:flex;gap:0 16px}nav div{width:100%;margin-top:8px}
 .reading img{max-height:230px}
 }
 @media(max-width:480px){form>div{grid-template-columns:100%}}
+/* Catalogue */
+.cards,.solutions{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 26px}
+.solutions li{display:block;border:0;padding:0}
+.solutions img,.cards img{clip-path:polygon(0 0,100% 0,100% 89%,0 100%);margin-bottom:18px}
+.solutions h3{font-size:25px;letter-spacing:-.035em}
+.solutions p{font:17px/1.55 Lora,Georgia,serif;margin:0 0 10px}
+.cards a div{padding:0}
+.solution>div{margin-top:26px}
+@media(max-width:950px){.cards,.solutions{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.cards,.solutions{grid-template-columns:1fr}}
