@@ -1,0 +1,14 @@
+.ae h1{font-size:clamp(32px,4.4vw,64px);margin-top:16px}
+.ae .hero h1,.ae .feature h1{font-size:clamp(31px,3.85vw,56px)}
+.ae .kicker{color:var(--red);font:750 13px/1.5 Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.ae .hero .textlink{display:inline-block;margin:24px 12px 0}
+.ae p{max-width:72ch}
+.ae .solution h2{font-size:clamp(26px,3vw,38px);margin-top:48px}
+.ae .scope{columns:2;column-gap:5%;padding:0;margin:24px 0;list-style:none}
+.ae .scope li{position:relative;break-inside:avoid;padding:15px 0 15px 22px;border-top:var(--line);line-height:1.5}
+.ae .scope li:before{content:"";position:absolute;top:22px;left:3px;width:7px;height:10px;transform:skew(-22deg);background:var(--red)}
+.ae .notice{padding-left:18px;border-left:3px solid var(--red);font-size:16px}
+.ae .reasons{display:grid;grid-template-columns:1fr 1fr;gap:32px 6%;margin:36px 0}
+.ae article,.ae .closing{border-top:var(--line);padding-top:26px}
+.ae .solutions h3{line-height:1.16}
+@media(max-width:760px){.ae .scope{columns:1}.ae .reasons{grid-template-columns:1fr}.ae .hero .textlink{margin-left:0}}
