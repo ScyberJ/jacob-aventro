@@ -19,8 +19,6 @@ jobs:
           mkdir site
           cp -r -- *.html static media site/
           test -z "$(find site -type l -o -name '.*')"
-          sudo apt-get update -qq
-          sudo apt-get install -y lftp
       - name: Upload over FTPS with a dedicated account rooted at httpdocs
         env:
           FTP_USER: ${{ secrets.PLESK_FTP_USER }}
@@ -28,19 +26,35 @@ jobs:
         run: |
           : "${FTP_USER:?Configure PLESK_FTP_USER}"
           : "${LFTP_PASSWORD:?Configure PLESK_FTP_PASSWORD}"
-          lftp <<END
-          set cmd:fail-exit yes
-          set net:max-retries 3
-          set ftp:ssl-force yes
-          set ftp:ssl-protect-data yes
-          set ssl:verify-certificate yes
-          set xfer:use-temp-file yes
-          open -u "$FTP_USER" --env-password ftp://lnxsvrweb09.hostserv.co.za
-          cd /
-          cls index.html
-          mirror --reverse --parallel=3 --ignore-time site/ ./
-          bye
-          END
+          python3 - <<'PY'
+          import ftplib, os, ssl, pathlib
+          root = pathlib.Path('site')
+          files = [p for p in root.rglob('*') if p.is_file()]
+          with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=45) as ftp:
+              ftp.connect('lnxsvrweb09.hostserv.co.za', 21)
+              ftp.login(os.environ['FTP_USER'], os.environ['LFTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/')
+              ftp.voidcmd('TYPE I')
+              if not ftp.size('index.html'):
+                  raise RuntimeError('Expected an existing website in FTP home')
+              for directory in sorted(p for p in root.rglob('*') if p.is_dir()):
+                  path = directory.relative_to(root).as_posix()
+                  try:
+                      ftp.cwd('/' + path)
+                  except ftplib.error_perm:
+                      ftp.mkd('/' + path)
+                  ftp.cwd('/')
+              for p in sorted(files, key=lambda p: (p.suffix == '.html', p.name == 'index.html', str(p))):
+                  path = p.relative_to(root).as_posix()
+                  temp = path + '.upload-' + os.environ['GITHUB_RUN_ID']
+                  with p.open('rb') as data:
+                      ftp.storbinary('STOR ' + temp, data, blocksize=65536)
+                  if ftp.size(temp) != p.stat().st_size:
+                      raise RuntimeError('Incomplete transfer of ' + path)
+                  ftp.rename(temp, path)
+              print('Published', len(files), 'files')
+          PY
       - name: Check public site
         run: |
           curl -fsSL --proto '=https' --retry 3 "https://aventroedge.com/edge-solutions.html?rev=$GITHUB_SHA" | cmp - edge-solutions.html
