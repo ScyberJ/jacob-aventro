@@ -1,0 +1,45 @@
+name: Deploy Aventro to Plesk
+on:
+  push:
+    branches: [gh-pages]
+permissions:
+  contents: read
+concurrency: aventro-production
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          persist-credentials: false
+      - name: Stage static files
+        run: |
+          mkdir site
+          cp -r -- *.html static media site/
+          test -z "$(find site -type l -o -name '.*')"
+          sudo apt-get update -qq
+          sudo apt-get install -y lftp
+      - name: Upload over FTPS with a dedicated account rooted at httpdocs
+        env:
+          FTP_USER: ${{ secrets.PLESK_FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.PLESK_FTP_PASSWORD }}
+        run: |
+          : "${FTP_USER:?Configure PLESK_FTP_USER}"
+          : "${LFTP_PASSWORD:?Configure PLESK_FTP_PASSWORD}"
+          lftp --env-password -u "$FTP_USER" ftp://lnxsvrweb09.hostserv.co.za <<'END'
+          set cmd:fail-exit yes
+          set net:max-retries 3
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set xfer:use-temp-file yes
+          cd /
+          cls index.html
+          mirror --reverse --parallel=3 --ignore-time site/ ./
+          bye
+          END
+      - name: Check public site
+        run: |
+          curl -fsSL --proto '=https' --retry 3 "https://aventroedge.com/edge-solutions.html?rev=$GITHUB_SHA" | cmp - edge-solutions.html
